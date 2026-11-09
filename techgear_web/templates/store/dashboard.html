@@ -1,95 +1,366 @@
+
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
-    <title>TechGear - Dashboard Admin</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta name="description"
+        content="TechGear: panel de administración para gestionar productos, precios y existencias del catálogo.">
+
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#212529">
+
+    <title>TechGear | Panel de administración</title>
+
+    <!-- Conexion anticipada -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+
+    <!-- Bootstrap 5 -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
 </head>
 
 <body class="bg-light">
-    <!-- Barra de navegación -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="#">TechGear Admin Dashboard</a>
-            <div class="d-flex align-items-center gap-3">
-                <span class="text-white">
-                    Hola, <strong>{{ request.session.nombre }}</strong>
-                </span>
 
-                <a href="{% url 'view_cart' %}" class="btn btn-outline-warning btn-sm">
-                    🛒 Ver Carrito
+    <!-- NAVEGACION -->
+    <header>
+
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+
+            <div class="container">
+
+                <a class="navbar-brand fw-bold"
+                    href="{% url 'admin_dashboard' %}"
+                    aria-label="TechGear, panel de administración">
+
+                    ⚡ TechGear Admin
+
                 </a>
 
-                <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm">
-                    Cerrar Sesión
-                </a>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+
+                    <span class="text-white small">
+                        Hola,
+                        <strong>{{ request.session.nombre }}</strong>
+                    </span>
+
+                    <a href="{% url 'view_cart' %}"
+                        class="btn btn-outline-warning btn-sm">
+
+                        🛒 Ver carrito
+
+                    </a>
+
+                    <a href="{% url 'logout' %}"
+                        class="btn btn-outline-light btn-sm">
+
+                        Cerrar sesión
+
+                    </a>
+
+                </div>
+
             </div>
-        </div>
-    </nav>
 
-    <div class="container">
+        </nav>
+
+    </header>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="container py-4">
+
+        <!-- MENSAJES -->
         {% if messages %}
-        {% for message in messages %}
-        <div class="alert alert-info alert-dismissible fade show" role="alert">
-            {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-        {% endfor %}
+
+            <div aria-live="polite" aria-atomic="true">
+
+                {% for message in messages %}
+
+                    <div class="alert alert-info alert-dismissible fade show shadow-sm"
+                        role="alert">
+
+                        {{ message }}
+
+                        <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Cerrar notificación">
+                        </button>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
         {% endif %}
 
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2>Gestión del Catálogo de Productos</h2>
-            <a href="{% url 'create_product' %}" class="btn btn-primary">+ Nuevo Producto</a>
-        </div>
 
-        <div class="card shadow border-0 p-3">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>Nombre</th>
-                            <th>Descripción</th>
-                            <th>Precio</th>
-                            <th>Stock</th>
-                            <th class="text-end">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for product in products %}
-                        <tr>
-                            <td class="fw-bold">{{ product.nombre }}</td>
-                            <td class="text-muted">{{ product.descripcion }}</td>
-                            <td>${{ product.precio }}</td>
-                            <td>{{ product.stock }}</td>
-                            <td class="text-end">
-                                <!-- Formulario para añadir al carrito usando product.id corregido -->
-                                <form action="{% url 'add_to_cart' product.id %}" method="POST" class="d-inline">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-outline-primary btn-sm"
-                                        title="Añadir al carrito">
-                                        🛒 Añadir
-                                    </button>
-                                </form>
-                                <a href="{% url 'update_product' product.id %}"
-                                    class="btn btn-warning btn-sm">Editar</a>
-                                <a href="{% url 'delete_product' product.id %}" class="btn btn-danger btn-sm"
-                                    onclick="return confirm('¿Estás segura de eliminar este producto?');">Eliminar</a>
-                            </td>
-                        </tr>
-                        {% empty %}
-                        <tr>
-                            <td colspan="5" class="text-center text-muted py-4">No hay productos registrados en el
-                                sistema.</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+        <!-- ENCABEZADO -->
+        <section aria-labelledby="dashboard-heading"
+            class="mb-4">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+
+                <div>
+
+                    <h1 id="dashboard-heading"
+                        class="h2 fw-bold text-dark mb-1">
+
+                        Gestión del catálogo
+
+                    </h1>
+
+                    <p class="text-muted mb-0">
+
+                        Administra los productos, precios y existencias de TechGear.
+
+                    </p>
+
+                </div>
+
+                <a href="{% url 'create_product' %}"
+                    class="btn btn-primary">
+
+                    + Nuevo producto
+
+                </a>
+
             </div>
-        </div>
-    </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        </section>
+
+
+        <!-- TABLA DE PRODUCTOS -->
+        <section aria-labelledby="products-heading">
+
+            <div class="card shadow-sm border-0 rounded-4">
+
+                <div class="card-body p-0">
+
+                    <div class="p-3 border-bottom">
+
+                        <h2 id="products-heading"
+                            class="h5 fw-bold mb-0">
+
+                            Productos registrados
+
+                        </h2>
+
+                    </div>
+
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle mb-0">
+
+                            <caption class="visually-hidden">
+
+                                Listado de productos registrados en TechGear,
+                                con sus precios, existencias y acciones disponibles.
+
+                            </caption>
+
+                            <thead class="table-dark">
+
+                                <tr>
+
+                                    <th scope="col" class="ps-3">
+                                        Nombre
+                                    </th>
+
+                                    <th scope="col">
+                                        Descripción
+                                    </th>
+
+                                    <th scope="col">
+                                        Precio
+                                    </th>
+
+                                    <th scope="col">
+                                        Stock
+                                    </th>
+
+                                    <th scope="col" class="text-end pe-3">
+                                        Acciones
+                                    </th>
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody>
+
+                                {% for product in products %}
+
+                                    <tr>
+
+                                        <!-- NOMBRE -->
+                                        <th scope="row"
+                                            class="ps-3 fw-bold text-dark">
+
+                                            {{ product.nombre }}
+
+                                        </th>
+
+
+                                        <!-- DESCRIPCION -->
+                                        <td class="text-muted">
+
+                                            {{ product.descripcion|truncatewords:15 }}
+
+                                        </td>
+
+
+                                        <!-- PRECIO -->
+                                        <td class="fw-semibold">
+
+                                            ${{ product.precio }}
+
+                                        </td>
+
+
+                                        <!-- STOCK -->
+                                        <td>
+
+                                            {% if product.stock > 0 %}
+
+                                                <span class="badge bg-success">
+
+                                                    {{ product.stock }} unidades
+
+                                                </span>
+
+                                            {% else %}
+
+                                                <span class="badge bg-danger">
+
+                                                    Agotado
+
+                                                </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+
+                                        <!-- ACCIONES -->
+                                        <td class="text-end pe-3">
+
+                                            <div class="d-flex justify-content-end gap-2 flex-wrap">
+
+                                                <!-- EDITAR -->
+                                                <a href="{% url 'update_product' product.id %}"
+                                                    class="btn btn-warning btn-sm"
+                                                    aria-label="Editar {{ product.nombre }}">
+
+                                                    Editar
+
+                                                </a>
+
+
+                                                <!-- ELIMINAR -->
+                                                <form
+                                                    action="{% url 'delete_product' product.id %}"
+                                                    method="POST"
+                                                    onsubmit="return confirm('¿Estás segura de eliminar este producto?');">
+
+                                                    {% csrf_token %}
+
+                                                    <button type="submit"
+                                                        class="btn btn-danger btn-sm"
+                                                        aria-label="Eliminar {{ product.nombre }}">
+
+                                                        Eliminar
+
+                                                    </button>
+
+                                                </form>
+
+                                            </div>
+
+                                        </td>
+
+                                    </tr>
+
+
+                                {% empty %}
+
+                                    <tr>
+
+                                        <td colspan="5"
+                                            class="text-center text-muted py-5">
+
+                                            <div class="display-5 mb-3"
+                                                aria-hidden="true">
+
+                                                📦
+
+                                            </div>
+
+                                            <p class="fw-semibold mb-1">
+
+                                                No hay productos registrados.
+
+                                            </p>
+
+                                            <p class="small mb-3">
+
+                                                Comienza agregando tu primer producto al catálogo.
+
+                                            </p>
+
+                                            <a href="{% url 'create_product' %}"
+                                                class="btn btn-primary btn-sm">
+
+                                                Crear producto
+
+                                            </a>
+
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- INFORMACION -->
+        <footer class="text-center text-muted small py-4">
+
+            <p class="mb-0">
+
+                © 2026 TechGear. Panel de administración.
+
+            </p>
+
+        </footer>
+
+    </main>
+
+
+    <!-- JAVASCRIPT BOOTSTRAP -->
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        defer>
+    </script>
+
 </body>
 
 </html>

@@ -1,35 +1,68 @@
-
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="TechGear - Catálogo de productos y carrito de compras.">
-    <title>TechGear - Productos y carrito</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>TechGear | Calzado y accesorios deportivos</title>
+    <meta name="description"
+        content="TechGear: descubre nuestro catálogo de calzado y accesorios deportivos. Compra fácilmente y gestiona tus pedidos.">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#212529">
+    <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="TechGear | Calzado y accesorios deportivos">
+    <meta property="og:description"
+        content="Descubre nuestro catálogo de calzado y accesorios deportivos.">
+    <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <meta property="og:locale" content="es_ES">
+
+    <!-- Favicon inline (evita el 404 de /favicon.ico sin necesitar archivos) -->
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E⚡%3C/text%3E%3C/svg%3E">
+
+    <!-- Conexión anticipada al CDN -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+
+    <!-- Bootstrap 5 CSS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+        crossorigin="anonymous">
 </head>
 
 <body class="bg-light">
 
-    <!-- Barra de navegación -->
+    <a href="#contenido" class="visually-hidden-focusable position-absolute p-2 bg-white">
+        Saltar al contenido
+    </a>
+
+    <!-- NAVEGACIÓN -->
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Principal">
             <div class="container">
+
                 <a class="navbar-brand fw-bold" href="{% url 'view_cart' %}">
-                    ⚡ TechGear
+                    <span aria-hidden="true">⚡</span> TechGear
                 </a>
 
                 <div class="d-flex align-items-center gap-2">
+
                     {% if request.session.access_token %}
-                        <span class="text-white">
+
+                        <span class="text-white small">
                             Hola, <strong>{{ request.session.nombre }}</strong>
                         </span>
 
                         <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm">
                             Cerrar sesión
                         </a>
+
                     {% else %}
+
                         <a href="{% url 'login' %}" class="btn btn-primary btn-sm">
                             Iniciar sesión
                         </a>
@@ -37,19 +70,22 @@
                         <a href="{% url 'register' %}" class="btn btn-outline-light btn-sm">
                             Registrarse
                         </a>
+
                     {% endif %}
+
                 </div>
             </div>
         </nav>
     </header>
 
-    <main class="container my-4">
 
-        <!-- Mensajes -->
+    <main id="contenido" class="container py-4">
+
+        <!-- MENSAJES -->
         {% if messages %}
-            <div aria-live="polite">
+            <div aria-live="polite" aria-atomic="true">
                 {% for message in messages %}
-                    <div class="alert alert-info alert-dismissible fade show shadow-sm small" role="alert">
+                    <div class="alert alert-info alert-dismissible fade show shadow-sm" role="alert">
                         {{ message }}
                         <button type="button" class="btn-close" data-bs-dismiss="alert"
                             aria-label="Cerrar notificación"></button>
@@ -58,250 +94,335 @@
             </div>
         {% endif %}
 
-        <h1 class="h2 mb-4 fw-bold text-dark">
-            🛍️ Productos disponibles
-        </h1>
 
-        <!-- Catálogo de productos -->
-        <section class="mb-5">
+        <!-- CATÁLOGO -->
+        <section aria-labelledby="products-heading" class="mb-5">
+
+            <h1 id="products-heading" class="h2 fw-bold text-dark mb-4">
+                <span aria-hidden="true">🛍️</span> Productos disponibles
+            </h1>
+
             <div class="row g-4">
 
                 {% for producto in productos %}
-                    <div class="col-md-6 col-lg-4">
-                        <div class="card h-100 shadow-sm border-0 rounded-4">
+
+                    <div class="col-12 col-md-6 col-lg-4">
+
+                        <article class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
 
                             {% if producto.imagen %}
-                                <img src="{{ producto.imagen }}" alt="{{ producto.nombre }}"
-                                    class="card-img-top"
-                                    style="height: 200px; object-fit: cover;">
-                            {% else %}
-                                <div class="bg-light d-flex align-items-center justify-content-center"
-                                    style="height: 200px;">
-                                    <span class="display-3">👟</span>
+
+                                <div class="ratio ratio-4x3">
+                                    <img
+                                        src="{{ producto.imagen }}"
+                                        alt="{{ producto.nombre }}"
+                                        class="w-100 h-100 object-fit-cover"
+                                        width="600"
+                                        height="450"
+                                        sizes="(min-width: 992px) 33vw, (min-width: 768px) 50vw, 100vw"
+                                        decoding="async"
+                                        {% if forloop.first %}
+                                            fetchpriority="high"
+                                        {% else %}
+                                            loading="lazy"
+                                        {% endif %}>
                                 </div>
+
+                            {% else %}
+
+                                <div class="ratio ratio-4x3 bg-light">
+                                    <div class="d-flex align-items-center justify-content-center">
+                                        <span class="display-3" aria-hidden="true">👟</span>
+                                    </div>
+                                </div>
+
                             {% endif %}
 
-                            <div class="card-body">
-                                <h5 class="card-title fw-bold">
-                                    {{ producto.nombre }}
-                                </h5>
 
-                                <p class="text-muted">
-                                    {{ producto.descripcion }}
+                            <div class="card-body d-flex flex-column">
+
+                                <h2 class="h5 card-title fw-bold">{{ producto.nombre }}</h2>
+
+                                <p class="text-body-secondary small">
+                                    {{ producto.descripcion|truncatewords:20 }}
                                 </p>
 
-                                <p class="text-primary fw-bold fs-5">
-                                    ${{ producto.precio }}
+                                <p class="text-dark fw-bold fs-5 mb-2">${{ producto.precio }}</p>
+
+                                <p class="small text-body-secondary">
+                                    Stock disponible: <strong>{{ producto.stock }}</strong>
                                 </p>
 
-                                <p class="small">
-                                    Stock disponible: {{ producto.stock }}
-                                </p>
+                                <div class="mt-auto">
 
-                                {% if producto.stock > 0 %}
-                                    <a href="{% url 'add_to_cart' producto.id %}"
-                                        class="btn btn-primary w-100">
-                                        Agregar al carrito
-                                    </a>
-                                {% else %}
-                                    <button class="btn btn-secondary w-100" disabled>
-                                        Agotado
-                                    </button>
-                                {% endif %}
+                                    {% if producto.stock > 0 %}
+
+                                        <form method="post" action="{% url 'add_to_cart' producto.id %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-primary w-100">
+                                                Agregar al carrito
+                                                <span class="visually-hidden">: {{ producto.nombre }}</span>
+                                            </button>
+                                        </form>
+
+                                    {% else %}
+
+                                        <button type="button" class="btn btn-secondary w-100" disabled>
+                                            Agotado
+                                        </button>
+
+                                    {% endif %}
+
+                                </div>
+
                             </div>
-                        </div>
+
+                        </article>
+
                     </div>
 
                 {% empty %}
+
                     <div class="col-12">
-                        <div class="alert alert-info">
+                        <div class="alert alert-info" role="status">
                             No hay productos disponibles actualmente.
                         </div>
                     </div>
+
                 {% endfor %}
 
             </div>
+
         </section>
 
-        <hr class="my-4">
 
-        <!-- Carrito -->
-        <h2 class="h3 fw-bold mb-4">🛒 Mi carrito</h2>
+        <hr class="my-5">
 
-        {% if cart %}
 
-            <div class="row">
+        <!-- CARRITO -->
+        <section aria-labelledby="cart-heading">
 
-                <!-- Tabla de productos -->
-                <div class="col-lg-8">
-                    <div class="card shadow-sm border-0 rounded-4 mb-4 bg-white">
-                        <div class="card-body p-0">
+            <h2 id="cart-heading" class="h3 fw-bold mb-4">
+                <span aria-hidden="true">🛒</span> Mi carrito
+            </h2>
 
-                            <div class="table-responsive">
-                                <table class="table table-hover mb-0 align-middle">
 
-                                    <thead class="table-dark">
-                                        <tr>
-                                            <th class="ps-3">Producto</th>
-                                            <th>Precio</th>
-                                            <th>Cantidad / Stock</th>
-                                            <th>Subtotal</th>
-                                            <th class="text-end pe-3">Acciones</th>
-                                        </tr>
-                                    </thead>
+            {% if cart %}
 
-                                    <tbody>
-                                        {% for product_id, item in cart.items %}
+                <div class="row g-4">
+
+                    <!-- TABLA DE PRODUCTOS -->
+                    <div class="col-12 col-lg-8">
+
+                        <div class="card shadow-sm border-0 rounded-4">
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+
+                                    <table class="table table-hover mb-0 align-middle">
+
+                                        <caption class="visually-hidden">
+                                            Productos agregados a tu carrito de compras.
+                                        </caption>
+
+                                        <thead class="table-dark">
                                             <tr>
-                                                <td class="ps-3">
-                                                    <div class="d-flex align-items-center gap-3">
-
-                                                        {% if item.imagen %}
-                                                            <img src="{{ item.imagen }}"
-                                                                alt="{{ item.nombre }}"
-                                                                width="50" height="50"
-                                                                class="rounded-3"
-                                                                style="object-fit: cover;">
-                                                        {% else %}
-                                                            <div class="bg-secondary rounded-3 text-white d-flex align-items-center justify-content-center"
-                                                                style="width: 50px; height: 50px;">
-                                                                👟
-                                                            </div>
-                                                        {% endif %}
-
-                                                        <div>
-                                                            <span class="fw-bold text-dark d-block">
-                                                                {{ item.nombre }}
-                                                            </span>
-
-                                                            <small class="text-muted">
-                                                                Stock disponible:
-                                                                <strong>{{ item.stock }}</strong> u.
-                                                            </small>
-                                                        </div>
-                                                    </div>
-                                                </td>
-
-                                                <td class="text-secondary">
-                                                    ${{ item.precio }}
-                                                </td>
-
-                                                <td>
-                                                    <div class="input-group input-group-sm"
-                                                        style="width: 110px;">
-
-                                                        <a href="{% url 'decrease_quantity' product_id %}"
-                                                            class="btn btn-outline-secondary"
-                                                            aria-label="Disminuir cantidad">
-                                                            -
-                                                        </a>
-
-                                                        <span class="input-group-text bg-white text-dark fw-bold px-3">
-                                                            {{ item.cantidad }}
-                                                        </span>
-
-                                                        <a href="{% url 'increase_quantity' product_id %}"
-                                                            class="btn btn-outline-secondary"
-                                                            aria-label="Aumentar cantidad">
-                                                            +
-                                                        </a>
-                                                    </div>
-                                                </td>
-
-                                                <td class="fw-bold text-success">
-                                                    ${{ item.subtotal }}
-                                                </td>
-
-                                                <td class="text-end pe-3">
-                                                    <a href="{% url 'remove_from_cart' product_id %}"
-                                                        class="btn btn-sm btn-outline-danger rounded-3"
-                                                        aria-label="Eliminar producto"
-                                                        onclick="return confirm('¿Deseas quitar este producto del pedido?');">
-                                                        Eliminar
-                                                    </a>
-                                                </td>
+                                                <th scope="col" class="ps-3">Producto</th>
+                                                <th scope="col">Precio</th>
+                                                <th scope="col">Cantidad</th>
+                                                <th scope="col">Subtotal</th>
+                                                <th scope="col" class="text-end pe-3">Acciones</th>
                                             </tr>
-                                        {% endfor %}
-                                    </tbody>
+                                        </thead>
 
-                                </table>
+                                        <tbody>
+
+                                            {% for product_id, item in cart.items %}
+
+                                                <tr>
+
+                                                    <!-- PRODUCTO -->
+                                                    <th scope="row" class="ps-3 fw-normal">
+
+                                                        <div class="d-flex align-items-center gap-2">
+
+                                                            {% if item.imagen %}
+                                                                <img
+                                                                    src="{{ item.imagen }}"
+                                                                    alt=""
+                                                                    width="50"
+                                                                    height="50"
+                                                                    class="rounded-3 object-fit-cover flex-shrink-0"
+                                                                    loading="lazy"
+                                                                    decoding="async">
+                                                            {% else %}
+                                                                <div class="bg-secondary rounded-3 text-white d-flex align-items-center justify-content-center flex-shrink-0"
+                                                                    style="width:50px;height:50px;"
+                                                                    aria-hidden="true">
+                                                                    👟
+                                                                </div>
+                                                            {% endif %}
+
+                                                            <div>
+                                                                <span class="fw-bold text-dark d-block">{{ item.nombre }}</span>
+                                                                <small class="text-body-secondary">Stock: {{ item.stock }}</small>
+                                                            </div>
+
+                                                        </div>
+
+                                                    </th>
+
+
+                                                    <!-- PRECIO -->
+                                                    <td class="text-body-secondary">${{ item.precio }}</td>
+
+
+                                                    <!-- CANTIDAD -->
+                                                    <td>
+                                                        <div class="d-flex align-items-center gap-1">
+
+                                                            <form method="post" action="{% url 'decrease_quantity' product_id %}">
+                                                                {% csrf_token %}
+                                                                <button type="submit"
+                                                                    class="btn btn-sm btn-outline-secondary"
+                                                                    aria-label="Disminuir cantidad de {{ item.nombre }}">
+                                                                    <span aria-hidden="true">-</span>
+                                                                </button>
+                                                            </form>
+
+                                                            <span class="fw-bold px-2">{{ item.cantidad }}</span>
+
+                                                            <form method="post" action="{% url 'increase_quantity' product_id %}">
+                                                                {% csrf_token %}
+                                                                <button type="submit"
+                                                                    class="btn btn-sm btn-outline-secondary"
+                                                                    aria-label="Aumentar cantidad de {{ item.nombre }}">
+                                                                    <span aria-hidden="true">+</span>
+                                                                </button>
+                                                            </form>
+
+                                                        </div>
+                                                    </td>
+
+
+                                                    <!-- SUBTOTAL -->
+                                                    <td class="fw-bold text-success-emphasis">${{ item.subtotal }}</td>
+
+
+                                                    <!-- ELIMINAR -->
+                                                    <td class="text-end pe-3">
+                                                        <form method="post" action="{% url 'remove_from_cart' product_id %}">
+                                                            {% csrf_token %}
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                                Eliminar
+                                                                <span class="visually-hidden">{{ item.nombre }} del carrito</span>
+                                                            </button>
+                                                        </form>
+                                                    </td>
+
+                                                </tr>
+
+                                            {% endfor %}
+
+                                        </tbody>
+
+                                    </table>
+
+                                </div>
                             </div>
                         </div>
+
                     </div>
-                </div>
 
-                <!-- Resumen del pedido -->
-                <div class="col-lg-4">
-                    <div class="card shadow-sm border-0 rounded-4 p-4 bg-white">
 
-                        <h2 class="h5 fw-bold mb-3 text-dark">
-                            Resumen del pedido
-                        </h2>
+                    <!-- RESUMEN -->
+                    <div class="col-12 col-lg-4">
 
-                        <hr>
+                        <aside class="card shadow-sm border-0 rounded-4" aria-labelledby="summary-heading">
 
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">Subtotal:</span>
-                            <span class="fw-semibold text-dark">${{ total }}</span>
-                        </div>
+                            <div class="card-body p-4">
 
-                        <div class="d-flex justify-content-between mb-3 border-bottom pb-2">
-                            <span class="text-muted">Envío:</span>
-                            <span class="text-success fw-semibold">Gratis</span>
-                        </div>
+                                <h3 id="summary-heading" class="h5 fw-bold mb-3">Resumen del pedido</h3>
 
-                        <div class="d-flex justify-content-between mb-4">
-                            <span class="fw-bold text-dark">Total del pedido:</span>
-                            <span class="fw-bold text-primary fs-4">${{ total }}</span>
-                        </div>
+                                <hr>
 
-                        {% if request.session.access_token and request.session.rol == "cliente" %}
-                            <a href="{% url 'create_order' %}"
-                                class="btn btn-success w-100 py-2 fw-bold rounded-3 shadow-sm">
-                                💳 Finalizar pedido
-                            </a>
+                                <div class="d-flex justify-content-between mb-3">
+                                    <span class="text-body-secondary">Subtotal:</span>
+                                    <span class="fw-semibold">${{ total }}</span>
+                                </div>
 
-                        {% elif not request.session.access_token %}
-                            <a href="{% url 'login' %}"
-                                class="btn btn-primary w-100 py-2 fw-bold rounded-3">
-                                Iniciar sesión para comprar
-                            </a>
+                                <div class="d-flex justify-content-between mb-3 border-bottom pb-3">
+                                    <span class="text-body-secondary">Envío:</span>
+                                    <span class="text-success-emphasis fw-semibold">Gratis</span>
+                                </div>
 
-                        {% else %}
-                            <div class="alert alert-warning small mb-0">
-                                Los administradores no pueden realizar compras desde esta cuenta.
+                                <div class="d-flex justify-content-between mb-4">
+                                    <span class="fw-bold">Total del pedido:</span>
+                                    <span class="fw-bold text-dark fs-4">${{ total }}</span>
+                                </div>
+
+
+                                {% if request.session.access_token and request.session.rol == "cliente" %}
+
+                                    <a href="{% url 'create_order' %}" class="btn btn-success w-100 py-2 fw-bold">
+                                        <span aria-hidden="true">💳</span> Finalizar pedido
+                                    </a>
+
+                                {% elif not request.session.access_token %}
+
+                                    <a href="{% url 'login' %}" class="btn btn-primary w-100 py-2 fw-bold">
+                                        Iniciar sesión para comprar
+                                    </a>
+
+                                {% else %}
+
+                                    <div class="alert alert-warning small mb-0" role="alert">
+                                        Los administradores no pueden realizar compras desde esta cuenta.
+                                    </div>
+
+                                {% endif %}
+
                             </div>
-                        {% endif %}
+
+                        </aside>
 
                     </div>
+
                 </div>
 
-            </div>
 
-        {% else %}
+            {% else %}
 
-            <!-- Carrito vacío -->
-            <div class="card shadow-sm border-0 rounded-4 text-center p-5 bg-white">
-                <div class="display-3 mb-3">🛒</div>
 
-                <h2 class="h4 fw-bold text-dark">
-                    Tu carrito está vacío
-                </h2>
+                <!-- CARRITO VACÍO -->
+                <div class="card shadow-sm border-0 rounded-4 text-center p-5">
 
-                <p class="text-muted">
-                    Todavía no has agregado productos a tu pedido.
-                </p>
+                    <div class="display-3 mb-3" aria-hidden="true">🛒</div>
 
-                <a href="{% url 'view_cart' %}" class="btn btn-primary mt-2">
-                    Ver productos
-                </a>
-            </div>
+                    <h3 class="h4 fw-bold">Tu carrito está vacío</h3>
 
-        {% endif %}
+                    <p class="text-body-secondary">
+                        Todavía no has agregado productos a tu pedido.
+                    </p>
+
+                    <a href="#products-heading" class="btn btn-primary mt-2">Ver productos</a>
+
+                </div>
+
+
+            {% endif %}
+
+        </section>
 
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- JS de Bootstrap: solo se carga si hay alertas que puedan cerrarse -->
+    {% if messages %}
+        <script
+            src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            crossorigin="anonymous"
+            defer></script>
+    {% endif %}
 
 </body>
 </html>
