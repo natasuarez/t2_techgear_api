@@ -38,3 +38,5 @@ media/
 *.swo
 .DS_Store
 Thumbs.db
+.structure.sh
+.venv/
