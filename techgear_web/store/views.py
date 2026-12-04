@@ -456,36 +456,30 @@ def logout_view(request):
 
 @require_POST
 def add_to_cart(request, product_id):
-
     if not request.session.get("access_token"):
-        messages.error(request, "Inicia sesión para realizar pedidos.")
+        messages.error(request, "Inicia sesión para agregar productos al carrito.")
         return redirect("login")
 
     if es_admin(request):
         messages.error(request, "El administrador no puede realizar pedidos.")
         return redirect("admin_dashboard")
 
-    # Se consulta la API (no la caché) para validar el stock real.
-    response = api_request(
-        "GET",
-        f"/products/{product_id}",
-        request
-    )
+    response = api_request("GET", f"/products/{product_id}", request)
 
     if response is None or response.status_code != 200:
-        messages.error(request, "No se pudo obtener el producto.")
+        messages.error(request, "No se pudo consultar el producto en la API.")
         return redirect("view_cart")
 
     try:
         product = response.json()
-
         stock = int(product.get("stock", 0))
+        if stock <= 0:
+            messages.error(request, "Este producto está agotado.")
+            return redirect("view_cart")
+
         cart = request.session.get("cart", {})
         product_id_str = str(product_id)
-
-        cantidad_actual = int(
-            cart.get(product_id_str, {}).get("cantidad", 0)
-        )
+        cantidad_actual = int(cart.get(product_id_str, {}).get("cantidad", 0))
 
         if cantidad_actual >= stock:
             messages.error(request, "No hay suficiente stock disponible.")
@@ -494,7 +488,6 @@ def add_to_cart(request, product_id):
         if product_id_str in cart:
             cart[product_id_str]["cantidad"] = cantidad_actual + 1
             cart[product_id_str]["stock"] = stock
-
         else:
             cart[product_id_str] = {
                 "nombre": product.get("nombre", ""),
@@ -502,18 +495,16 @@ def add_to_cart(request, product_id):
                 "cantidad": 1,
                 "talla": "39",
                 "stock": stock,
-                "imagen": product.get("imagen", "")
             }
 
         request.session["cart"] = cart
-
-        messages.success(request, "¡Producto agregado al pedido!")
+        request.session.modified = True
+        messages.success(request, "¡Producto agregado al carrito!")
 
     except (ValueError, TypeError, AttributeError):
         messages.error(request, "No se pudo procesar el producto.")
 
     return redirect("view_cart")
-
 
 # ==========================================
 # VER CARRITO (también es la página principal del catálogo)

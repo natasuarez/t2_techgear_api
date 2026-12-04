@@ -1,13 +1,40 @@
-# Entorno virtual
-venv/
-
-# Caché de Python
+# Entornos virtuales y Python
 __pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
 
-# Variables de entorno
+# Variables de entorno y base de datos local
 .env
-techgear_api/.env
-
-# Bases de datos locales
-db.sqlite3
+.env.*
+!.env.example
 *.sqlite3
+db.sqlite3
+
+# Archivos estáticos recolectados (si se generan en despliegue)
+staticfiles/
+media/
+
+# Editores, IDE y sistema operativo
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

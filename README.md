@@ -264,24 +264,4 @@ Este proyecto fue desarrollado como parte de un proceso de formación en desarro
 
 ---
 
----
-
-## 🔗 Enlaces del proyecto
-
-🌐 **Frontend - Aplicación web en Vercel:**
-
-https://t2-techgear-api-omega.vercel.app/
-
-⚙️ **Backend - API REST en Render:**
-
-https://t2-techgear-api.onrender.com/
-
-📚 **Documentación de la API - Swagger:**
-
-https://t2-techgear-api.onrender.com/docs
-
----
-
-**TechGear ⚡ | Sistema de gestión de catálogo y pedidos.**
-
 **TechGear - Gestión de productos y pedidos.** ⚡
