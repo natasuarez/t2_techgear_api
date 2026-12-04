@@ -430,6 +430,7 @@ def add_to_cart(request, product_id):
         messages.error(request, "El administrador no puede realizar pedidos.")
         return redirect("admin_dashboard")
 
+    # 1. Consultar el producto actual en FastAPI para leer stock real y datos completos
     response = api_request("GET", f"/products/{product_id}", request)
 
     if response is None or response.status_code != 200:
@@ -438,8 +439,9 @@ def add_to_cart(request, product_id):
 
     try:
         product = response.json()
-        stock = int(product.get("stock", 0))
-        if stock <= 0:
+        stock_actual = int(product.get("stock", 0))
+
+        if stock_actual <= 0:
             messages.error(request, "Este producto está agotado.")
             return redirect("view_cart")
 
@@ -447,31 +449,59 @@ def add_to_cart(request, product_id):
         product_id_str = str(product_id)
         cantidad_actual = int(cart.get(product_id_str, {}).get("cantidad", 0))
 
-        if cantidad_actual >= stock:
+        if cantidad_actual >= stock_actual:
             messages.error(request, "No hay suficiente stock disponible.")
             return redirect("view_cart")
 
+        # 2. Calcular nuevo stock y actualizarlo en FastAPI (PUT /products/{product_id})
+        nuevo_stock = stock_actual - 1
+        precio_num = float(Decimal(str(product.get("precio", 0))))
+
+        update_payload = {
+            "nombre": product.get("nombre", ""),
+            "descripcion": product.get("descripcion", ""),
+            "precio": precio_num,
+            "stock": nuevo_stock,
+        }
+        if product.get("imagen"):
+            update_payload["imagen"] = product.get("imagen")
+
+        update_resp = api_request(
+            "PUT",
+            f"/products/{product_id}",
+            request,
+            json=update_payload,
+        )
+
+        if update_resp is None or update_resp.status_code != 200:
+            messages.error(request, "No se pudo descontar el stock en el servidor.")
+            return redirect("view_cart")
+
+        # 3. Guardar o incrementar en el carrito de sesión
         if product_id_str in cart:
             cart[product_id_str]["cantidad"] = cantidad_actual + 1
-            cart[product_id_str]["stock"] = stock
+            cart[product_id_str]["stock"] = nuevo_stock
         else:
             cart[product_id_str] = {
                 "nombre": product.get("nombre", ""),
-                "precio": product.get("precio", 0),
+                "precio": precio_num,
                 "cantidad": 1,
                 "talla": "39",
-                "stock": stock,
+                "stock": nuevo_stock,
+                "imagen": product.get("imagen", ""),
             }
 
         request.session["cart"] = cart
         request.session.modified = True
-        messages.success(request, "¡Producto agregado al carrito!")
 
-    except (ValueError, TypeError, AttributeError):
+        # 4. Limpiar caché para que el catálogo muestre el stock ya descontado
+        limpiar_cache_productos()
+        messages.success(request, "¡Producto agregado al carrito y stock actualizado!")
+
+    except (ValueError, TypeError, AttributeError, InvalidOperation):
         messages.error(request, "No se pudo procesar el producto.")
 
     return redirect("view_cart")
-
 
 # ==========================================
 # VER CARRITO (también es la página principal del catálogo)
