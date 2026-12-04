@@ -1,11 +1,11 @@
 import os
-import requests
-
 from decimal import Decimal, InvalidOperation
-from django.shortcuts import render, redirect
+
+import requests
 from django.contrib import messages
 from django.core.cache import cache
-from django.views.decorators.http import require_POST, require_http_methods
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_http_methods, require_POST
 
 
 # ==========================================
@@ -39,7 +39,6 @@ _http = requests.Session()
 
 def api_request(method, endpoint, request=None, **kwargs):
     """Centraliza las peticiones a FastAPI."""
-
     headers = kwargs.pop("headers", {})
     timeout = kwargs.pop("timeout", TIMEOUT)
 
@@ -60,10 +59,8 @@ def api_request(method, endpoint, request=None, **kwargs):
 
 def obtener_headers(request):
     token = request.session.get("access_token")
-
     if not token:
         return {}
-
     return {"Authorization": f"Bearer {token}"}
 
 
@@ -92,10 +89,8 @@ def obtener_productos(request=None, forzar=False):
     - copia fresca (60 s) para no consultar la API en cada visita
     - copia de respaldo (24 h) por si la API no responde (p. ej. arranque en frío)
     """
-
     if not forzar:
         productos = cache.get(CACHE_PRODUCTS_KEY)
-
         if productos is not None:
             return productos
 
@@ -113,17 +108,17 @@ def obtener_productos(request=None, forzar=False):
 
     try:
         productos = response.json()
-
         if not isinstance(productos, list):
             return respaldo
 
         for producto in productos:
-            if "_id" in producto:
+            if producto.get("id") is not None:
+                producto["id"] = str(producto["id"])
+            elif producto.get("_id") is not None:
                 producto["id"] = str(producto["_id"])
 
         cache.set(CACHE_PRODUCTS_KEY, productos, CACHE_PRODUCTS_TTL)
         cache.set(CACHE_PRODUCTS_STALE_KEY, productos, CACHE_PRODUCTS_STALE_TTL)
-
         return productos
 
     except (ValueError, TypeError, AttributeError):
@@ -137,7 +132,6 @@ def limpiar_cache_productos():
 
 def obtener_datos_producto(request):
     """Valida los datos de un producto. Lanza ValueError/InvalidOperation si son inválidos."""
-
     nombre = request.POST.get("nombre", "").strip()
     descripcion = request.POST.get("descripcion", "").strip()
 
@@ -166,7 +160,6 @@ def construir_carrito(cart):
     Devuelve (items, total) con el subtotal de cada línea calculado,
     que es lo que la plantilla espera en `item.subtotal`.
     """
-
     items = {}
     total = Decimal("0")
 
@@ -189,14 +182,12 @@ def construir_carrito(cart):
 # ==========================================
 
 def login_view(request):
-
     if request.session.get("access_token"):
         return redirect(
             "admin_dashboard" if es_admin(request) else "view_cart"
         )
 
     if request.method == "POST":
-
         correo = request.POST.get("correo", "").strip()
         password = request.POST.get("password", "")
 
@@ -215,18 +206,14 @@ def login_view(request):
 
         if response is None:
             messages.error(request, "No se pudo conectar con FastAPI.")
-
         elif response.status_code == 200:
-
             try:
                 token_data = response.json()
                 token = token_data.get("access_token")
-
                 if not token:
                     raise ValueError("Token no recibido.")
 
                 request.session.cycle_key()
-
                 request.session["access_token"] = token
                 request.session["rol"] = token_data.get("rol", "cliente")
                 request.session["nombre"] = token_data.get("nombre", "")
@@ -240,7 +227,6 @@ def login_view(request):
 
             except (ValueError, TypeError, AttributeError):
                 messages.error(request, "Respuesta inválida del servidor.")
-
         else:
             messages.error(request, "Correo o contraseña incorrectos.")
 
@@ -252,12 +238,10 @@ def login_view(request):
 # ==========================================
 
 def register_view(request):
-
     if request.session.get("access_token"):
         return redirect("view_cart")
 
     if request.method == "POST":
-
         user_data = {
             "nombre": request.POST.get("nombre", "").strip(),
             "correo": request.POST.get("correo", "").strip(),
@@ -277,14 +261,12 @@ def register_view(request):
 
         if response is None:
             messages.error(request, "No se pudo conectar con FastAPI.")
-
         elif response.status_code in (200, 201):
             messages.success(
                 request,
                 "¡Registro exitoso! Ahora puedes iniciar sesión."
             )
             return redirect("login")
-
         else:
             messages.error(request, "No se pudo completar el registro.")
 
@@ -296,12 +278,10 @@ def register_view(request):
 # ==========================================
 
 def admin_dashboard_view(request):
-
     if not verificar_admin(request):
         return redirect("login")
 
     products = obtener_productos(request)
-
     return render(
         request,
         "store/dashboard.html",
@@ -315,7 +295,6 @@ def admin_dashboard_view(request):
 
 @require_POST
 def create_product_view(request):
-
     if not verificar_admin(request):
         return redirect("login")
 
@@ -331,11 +310,9 @@ def create_product_view(request):
 
         if response is None:
             messages.error(request, "Error de conexión con FastAPI.")
-
         elif response.status_code in (200, 201):
             limpiar_cache_productos()
             messages.success(request, "¡Producto creado exitosamente!")
-
         else:
             messages.error(request, "No se pudo crear el producto.")
 
@@ -351,12 +328,10 @@ def create_product_view(request):
 
 @require_http_methods(["GET", "POST"])
 def update_product_view(request, product_id):
-
     if not verificar_admin(request):
         return redirect("login")
 
     if request.method == "POST":
-
         try:
             product_data = obtener_datos_producto(request)
 
@@ -369,11 +344,9 @@ def update_product_view(request, product_id):
 
             if response is None:
                 messages.error(request, "Error de conexión con FastAPI.")
-
             elif response.status_code == 200:
                 limpiar_cache_productos()
                 messages.success(request, "Producto actualizado correctamente.")
-
             else:
                 messages.error(request, "No se pudo actualizar el producto.")
 
@@ -389,7 +362,6 @@ def update_product_view(request, product_id):
     )
 
     product = {}
-
     if response is not None and response.status_code == 200:
         try:
             product = response.json()
@@ -414,7 +386,6 @@ def update_product_view(request, product_id):
 
 @require_POST
 def delete_product_view(request, product_id):
-
     if not verificar_admin(request):
         return redirect("login")
 
@@ -426,11 +397,9 @@ def delete_product_view(request, product_id):
 
     if response is None:
         messages.error(request, "Error de conexión con FastAPI.")
-
     elif response.status_code in (200, 204):
         limpiar_cache_productos()
         messages.success(request, "Producto eliminado correctamente.")
-
     else:
         messages.error(request, "No se pudo eliminar el producto.")
 
@@ -442,11 +411,8 @@ def delete_product_view(request, product_id):
 # ==========================================
 
 def logout_view(request):
-
     request.session.flush()
-
     messages.success(request, "Has cerrado sesión correctamente.")
-
     return redirect("login")
 
 
@@ -506,14 +472,13 @@ def add_to_cart(request, product_id):
 
     return redirect("view_cart")
 
+
 # ==========================================
 # VER CARRITO (también es la página principal del catálogo)
 # ==========================================
 
 def view_cart(request):
-
     cart, total = construir_carrito(request.session.get("cart", {}))
-
     productos = obtener_productos()
 
     return render(
@@ -533,14 +498,11 @@ def view_cart(request):
 
 @require_POST
 def increase_cart_quantity(request, product_id):
-
     cart = request.session.get("cart", {})
     product_id_str = str(product_id)
 
     if product_id_str in cart:
-
         item = cart[product_id_str]
-
         cantidad = int(item.get("cantidad", 1))
         stock = int(item.get("stock", 10))
 
@@ -551,6 +513,7 @@ def increase_cart_quantity(request, product_id):
             messages.error(request, "No hay más unidades disponibles.")
 
         request.session["cart"] = cart
+        request.session.modified = True
 
     return redirect("view_cart")
 
@@ -561,20 +524,18 @@ def increase_cart_quantity(request, product_id):
 
 @require_POST
 def decrease_cart_quantity(request, product_id):
-
     cart = request.session.get("cart", {})
     product_id_str = str(product_id)
 
     if product_id_str in cart:
-
         cantidad = int(cart[product_id_str].get("cantidad", 1))
-
         if cantidad > 1:
             cart[product_id_str]["cantidad"] = cantidad - 1
         else:
             del cart[product_id_str]
 
         request.session["cart"] = cart
+        request.session.modified = True
 
     return redirect("view_cart")
 
@@ -585,19 +546,15 @@ def decrease_cart_quantity(request, product_id):
 
 @require_POST
 def update_cart_size(request, product_id):
-
     nueva_talla = request.POST.get("talla", "").strip()
-
     cart = request.session.get("cart", {})
     product_id_str = str(product_id)
-
     tallas_validas = {"36", "37", "38", "39", "40", "41", "42", "43", "44", "45"}
 
     if product_id_str in cart and nueva_talla in tallas_validas:
-
         cart[product_id_str]["talla"] = nueva_talla
         request.session["cart"] = cart
-
+        request.session.modified = True
         messages.success(request, "Talla actualizada.")
 
     return redirect("view_cart")
@@ -609,17 +566,83 @@ def update_cart_size(request, product_id):
 
 @require_POST
 def remove_from_cart(request, product_id):
-
     cart = request.session.get("cart", {})
     product_id_str = str(product_id)
 
     if product_id_str in cart:
-
         del cart[product_id_str]
         request.session["cart"] = cart
-
+        request.session.modified = True
         messages.success(request, "Producto eliminado del pedido.")
 
+    return redirect("view_cart")
+
+
+# ==========================================
+# CREAR PEDIDO
+# ==========================================
+
+@require_POST
+def create_order(request):
+    if not request.session.get("access_token"):
+        messages.error(request, "Inicia sesión para realizar pedidos.")
+        return redirect("login")
+
+    if es_admin(request):
+        messages.error(request, "El administrador no puede realizar pedidos.")
+        return redirect("admin_dashboard")
+
+    cart = request.session.get("cart", {})
+    if not cart:
+        messages.error(request, "Tu carrito está vacío.")
+        return redirect("view_cart")
+
+    _, total = construir_carrito(cart)
+    items = []
+
+    for product_id, item in cart.items():
+        try:
+            cantidad = int(item.get("cantidad", 1))
+            precio = float(Decimal(str(item.get("precio", 0))))
+        except (InvalidOperation, ValueError, TypeError):
+            messages.error(request, "Error al leer los productos del carrito.")
+            return redirect("view_cart")
+
+        items.append({
+            "product_id": str(product_id),
+            "nombre": item.get("nombre", ""),
+            "cantidad": cantidad,
+            "talla": item.get("talla", "39"),
+            "precio": precio,
+        })
+
+    response = api_request(
+        "POST",
+        "/orders/",
+        request,
+        json={"items": items, "total": float(total)},
+    )
+
+    if response is None:
+        messages.error(request, "No se pudo conectar con FastAPI para crear el pedido.")
+        return redirect("view_cart")
+
+    if response.status_code in (200, 201):
+        request.session["cart"] = {}
+        request.session.modified = True
+        limpiar_cache_productos()
+        messages.success(request, "¡Pedido creado exitosamente!")
+        return redirect("client_orders")
+
+    detalle_error = "No se pudo crear el pedido."
+    try:
+        data = response.json()
+        if isinstance(data, dict) and data.get("detail"):
+            detalle_error = f"{detalle_error} ({data['detail']})"
+    except ValueError:
+        pass
+
+    messages.error(request, detalle_error)
     return redirect("view_cart")
 
 
@@ -628,7 +651,6 @@ def remove_from_cart(request, product_id):
 # ==========================================
 
 def client_orders_view(request):
-
     if not request.session.get("access_token"):
         return redirect("login")
 
@@ -642,7 +664,6 @@ def client_orders_view(request):
     )
 
     orders = []
-
     if response is not None and response.status_code == 200:
         try:
             orders = response.json()
@@ -663,7 +684,6 @@ def client_orders_view(request):
 # ==========================================
 
 def admin_orders_view(request):
-
     if not verificar_admin(request):
         return redirect("login")
 
@@ -674,7 +694,6 @@ def admin_orders_view(request):
     )
 
     orders = []
-
     if response is not None and response.status_code == 200:
         try:
             orders = response.json()
@@ -696,7 +715,6 @@ def admin_orders_view(request):
 
 @require_POST
 def approve_order_view(request, order_id):
-
     if not verificar_admin(request):
         return redirect("login")
 
@@ -720,7 +738,6 @@ def approve_order_view(request, order_id):
 
 @require_POST
 def reject_order_view(request, order_id):
-
     if not verificar_admin(request):
         return redirect("login")
 
