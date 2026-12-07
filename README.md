@@ -10,7 +10,7 @@ La aplicación cuenta con una arquitectura desacoplada que integra un frontend d
 
 | Componente | Enlace |
 |---|---|
-| 🌐 Aplicación web (Frontend - Vercel) | [Visitar TechGear](https://t2-techgear-fjeuoso3e-natasuarezxx-5873s-projects.vercel.app/) |
+| 🌐 Aplicación web (Frontend - Vercel) | [Visitar TechGear](https://t2-techgear-3am7nuguk-natasuarezxx-5873s-projects.vercel.app/) |
 | ⚙️ API REST (Backend - Render) | [Consultar API](https://t2-techgear-api.onrender.com/) |
 | 📚 Documentación de la API | [Swagger UI](https://t2-techgear-api.onrender.com/docs) |
 
